@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Which Algorithm for Which Job – AIML-501 – Abel Edea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg: #FAF4EB;
+      --bg-warm: #F3EAD8;
+      --bg-dark: #1B1B18;
+      --text: #2C2C28;
+      --text-muted: #7A776D;
+      --text-light: #A09C92;
+      --accent: #8B6E4E;
+      --accent-light: #C4A97D;
+      --border: rgba(0,0,0,0.08);
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+
+    .nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      padding: 1.5rem 3rem; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(250, 244, 235, 0.85);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-back {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted); transition: color 0.3s;
+    }
+    .nav-back:hover { color: var(--text); }
+    .nav-title {
+      font-family: var(--serif); font-size: 1rem;
+      color: var(--text-muted); font-style: italic;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 8rem 2rem 6rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(12rem, 28vw, 24rem);
+      font-weight: 400; color: rgba(0,0,0,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .hero-label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 2rem; position: relative;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 400; line-height: 1.05; color: var(--text);
+      margin-bottom: 2rem; max-width: 850px; position: relative;
+    }
+    .hero-sub {
+      font-size: 1.15rem; color: var(--text-muted);
+      max-width: 460px; line-height: 1.8; position: relative;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 3rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--text-light);
+    }
+    .scroll-line {
+      width: 1px; height: 48px; background: var(--accent-light);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+    @keyframes scroll-pulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    .section { padding: 6rem 3rem; position: relative; }
+    .section--warm { background: var(--bg-warm); }
+    .section-inner { max-width: 1000px; margin: 0 auto; }
+
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1),
+                  transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .two-col--reverse .col-text { order: 2; }
+    .two-col--reverse .col-visual { order: 1; }
+
+    .section-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem; display: block;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400; line-height: 1.15; color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+    .section-text {
+      font-size: 1rem; color: var(--text-muted); line-height: 1.8;
+    }
+    .section-text + .section-text { margin-top: 1rem; }
+
+    .img-frame {
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .img-frame img { width: 100%; display: block; }
+
+    .full-image {
+      max-width: 900px; margin: 0 auto;
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .full-image img { width: 100%; display: block; }
+
+    .divider {
+      max-width: 1000px; margin: 0 auto;
+      border: none; border-top: 1px solid var(--border);
+    }
+
+    /* ── Centered section ──────────────────── */
+    .centered-section {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .centered-section .section-text {
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 560px;
+    }
+
+    .takeaway {
+      padding: 6rem 3rem; text-align: center;
+      background: var(--bg-dark); color: #E8E4DC;
+      position: relative; overflow: hidden;
+    }
+    .takeaway-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(10rem, 25vw, 20rem);
+      font-weight: 400; color: rgba(255,255,255,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .takeaway-inner { max-width: 650px; margin: 0 auto; position: relative; }
+    .takeaway-text {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 400; line-height: 1.5; color: #F5F0E8;
+    }
+    .takeaway-sub { margin-top: 1.5rem; font-size: 0.85rem; color: #7A776D; letter-spacing: 0.04em; }
+
+    .project-info { padding: 6rem 3rem; border-top: 1px solid var(--border); }
+    .project-info-inner { max-width: 800px; margin: 0 auto; }
+    .project-info h2 {
+      font-family: var(--serif); font-size: 1.8rem;
+      font-weight: 400; color: var(--text);
+      text-align: center; margin-bottom: 3.5rem;
+    }
+    .info-grid { display: grid; grid-template-columns: 120px 1fr; gap: 2rem 2.5rem; }
+    .info-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent); padding-top: 0.15rem;
+    }
+    .info-text { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
+
+    .footer {
+      text-align: center; padding: 3rem 2rem;
+      background: var(--bg-dark); color: #5A574F;
+      font-size: 0.8rem; letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 900px) {
+      .nav { padding: 1.25rem 1.5rem; }
+      .section { padding: 4rem 1.5rem; }
+      .two-col { grid-template-columns: 1fr; gap: 2.5rem; }
+      .two-col--reverse .col-text,
+      .two-col--reverse .col-visual { order: unset; }
+      .info-grid { grid-template-columns: 1fr; gap: 0.5rem 0; }
+      .info-label { padding-top: 1rem; }
+      .takeaway { padding: 5rem 1.5rem; }
+      .project-info { padding: 4rem 1.5rem; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
+    }
+    .matrix-wrap { max-width: 900px; margin: 3rem auto 0; background:#fff; border:1px solid var(--border); border-radius:1rem; padding:1.5rem; overflow-x:auto; }
+    .matrix { width:100%; border-collapse:collapse; font-size:0.9rem; min-width:560px; }
+    .matrix th, .matrix td { padding:0.7rem 0.6rem; border-bottom:1px solid var(--border); text-align:center; }
+    .matrix thead th { font-size:0.68rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+    .matrix tbody th { text-align:left; font-weight:500; color:var(--text); }
+    .matrix tbody tr:last-child th, .matrix tbody tr:last-child td { border-bottom:none; }
+    .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:var(--accent); }
+    .pill { font-size:0.7rem; font-weight:600; padding:0.25rem 0.6rem; border-radius:999px; }
+    .pill--sup { background:#E4ECDF; color:#3F6212; }
+    .pill--uns { background:#E3E7F1; color:#3B4A7A; }
+    .matrix-note { margin-top:1rem; font-size:0.78rem; color:var(--text-light); }
+    .flow { display:flex; align-items:stretch; gap:0.75rem; margin-top:3rem; }
+    .flow-step { flex:1; background:var(--bg-warm); border-radius:1rem; padding:1.5rem; }
+    .flow-step span { font-family:var(--serif); font-size:1.5rem; display:block; margin-bottom:0.5rem; }
+    .flow-step p { font-size:0.88rem; color:var(--text-muted); line-height:1.6; margin-bottom:0.75rem; }
+    .flow-step em { font-size:0.78rem; font-weight:600; font-style:normal; color:var(--accent); }
+    .flow-arrow { align-self:center; font-size:1.5rem; color:var(--accent-light); }
+    .algo-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; margin-top:3rem; }
+    .algo { background:var(--bg); border:1px solid var(--border); border-radius:1rem; padding:1.4rem; }
+    .section--warm .algo { background:#FBF7F0; }
+    .algo h3 { font-family:var(--serif); font-weight:400; font-size:1.3rem; margin-bottom:0.5rem; }
+    .dtags { display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.75rem; }
+    .dtag { font-size:0.65rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent-light); border-radius:999px; padding:0.15rem 0.5rem; }
+    .algo p { font-size:0.86rem; color:var(--text-muted); line-height:1.6; }
+    .algo-use { margin-top:0.6rem; }
+    .algo-use b { color:var(--text); font-weight:600; }
+    .algo-mine { margin-top:0.75rem; padding-top:0.6rem; border-top:1px dashed var(--accent-light); color:var(--accent) !important; font-size:0.8rem !important; }
+    @media (max-width: 1000px) { .algo-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width: 700px) { .algo-grid { grid-template-columns:1fr; } .flow { flex-direction:column; } .flow-arrow { transform:rotate(90deg); } }
+  </style>
+</head>
+<body>
+  <nav class="nav"><a href="index.html" class="nav-back">← Portfolio</a><span class="nav-title">AIML-501 · Algorithm Types</span></nav>
+
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">ML</div>
+    <span class="hero-label reveal">AIML-501 · Artifact 1 · Algorithm types</span>
+    <h1 class="reveal reveal-delay-1">Which Algorithm<br>for Which Job</h1>
+    <p class="hero-sub reveal reveal-delay-2">Twelve machine learning algorithms, what they learn from, and where they get used.</p>
+    <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+  </section>
+
+  <section class="section" style="padding-top:2rem">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">The framework</span>
+        <h2 class="section-title reveal reveal-delay-1">All twelve at a glance</h2>
+        <p class="section-text reveal reveal-delay-2">Supervised algorithms learn from labeled answers. Unsupervised ones find structure on their own. The dots show which domains each one is mostly used in.</p>
+      </div>
+      <div class="matrix-wrap reveal reveal-delay-2">
+        <table class="matrix">
+          <thead><tr><th>Algorithm</th><th>Learning type</th><th>Tabular</th><th>Vision</th><th>NLP</th><th>GenAI</th></tr></thead>
+          <tbody>
+<tr><th scope="row">Linear Regression</th><td><span class="pill pill--sup">Supervised</span></td><td><span class=dot></span></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Logistic Regression</th><td><span class="pill pill--sup">Supervised</span></td><td><span class=dot></span></td><td></td><td><span class=dot></span></td><td></td></tr>
+<tr><th scope="row">Decision Tree</th><td><span class="pill pill--sup">Supervised</span></td><td><span class=dot></span></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Random Forest</th><td><span class="pill pill--sup">Supervised</span></td><td><span class=dot></span></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">K-Nearest Neighbors</th><td><span class="pill pill--sup">Supervised</span></td><td><span class=dot></span></td><td><span class=dot></span></td><td></td><td></td></tr>
+<tr><th scope="row">Support Vector Machine</th><td><span class="pill pill--sup">Supervised</span></td><td><span class=dot></span></td><td><span class=dot></span></td><td><span class=dot></span></td><td></td></tr>
+<tr><th scope="row">Convolutional Neural Network</th><td><span class="pill pill--sup">Supervised</span></td><td></td><td><span class=dot></span></td><td></td><td></td></tr>
+<tr><th scope="row">Transformer</th><td><span class="pill pill--sup">Supervised</span></td><td></td><td></td><td><span class=dot></span></td><td><span class=dot></span></td></tr>
+<tr><th scope="row">K-Means Clustering</th><td><span class="pill pill--uns">Unsupervised</span></td><td><span class=dot></span></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">PCA</th><td><span class="pill pill--uns">Unsupervised</span></td><td><span class=dot></span></td><td><span class=dot></span></td><td></td><td></td></tr>
+<tr><th scope="row">GAN</th><td><span class="pill pill--uns">Unsupervised</span></td><td></td><td><span class=dot></span></td><td></td><td><span class=dot></span></td></tr>
+<tr><th scope="row">Diffusion Model</th><td><span class="pill pill--uns">Unsupervised</span></td><td></td><td><span class=dot></span></td><td></td><td><span class=dot></span></td></tr>
+          </tbody>
+        </table>
+        <p class="matrix-note">* Transformers like GPT are pre-trained by predicting the next word (self-supervised), then fine-tuned on labeled examples.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">How they relate</span>
+        <h2 class="section-title reveal reveal-delay-1">From simple to generative</h2>
+      </div>
+      <div class="flow reveal reveal-delay-1">
+        <div class="flow-step"><span>Tabular</span><p>Rows and columns. Classic models like trees and regression still win here.</p><em>Decision Tree → Random Forest</em></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span>Vision</span><p>Pixels. Neural networks learn the features themselves.</p><em>CNN</em></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span>NLP</span><p>Words in order. Context matters, so attention took over.</p><em>Transformer</em></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span>GenAI</span><p>Not just classifying data, creating new data.</p><em>GAN → Diffusion → LLMs</em></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section section--warm">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Supervised · learns from labeled examples</span>
+        <h2 class="section-title reveal reveal-delay-1">Eight supervised algorithms</h2>
+      </div>
+      <div class="algo-grid">
+        <div class="algo reveal"><h3>Linear Regression</h3><div class="dtags"><span class="dtag">Tabular</span></div><p>Fits a straight line through the data to predict a number.</p><p class="algo-use"><b>Used for:</b> Predicting house prices or energy use.</p></div>
+        <div class="algo reveal"><h3>Logistic Regression</h3><div class="dtags"><span class="dtag">Tabular</span><span class="dtag">NLP</span></div><p>Turns a weighted sum into a probability between 0 and 1 to pick a class.</p><p class="algo-use"><b>Used for:</b> Spam filters, customer churn.</p><p class="algo-mine">My AIML-500 diabetes model baseline: 94% accuracy.</p></div>
+        <div class="algo reveal"><h3>Decision Tree</h3><div class="dtags"><span class="dtag">Tabular</span></div><p>Asks yes/no questions about the features until it reaches an answer.</p><p class="algo-use"><b>Used for:</b> Loan approval, fruit sorting by size and color.</p><p class="algo-mine">See my Artifact 5 for a full worked example.</p></div>
+        <div class="algo reveal"><h3>Random Forest</h3><div class="dtags"><span class="dtag">Tabular</span></div><p>Trains many decision trees and lets them vote.</p><p class="algo-use"><b>Used for:</b> Fraud detection, medical risk scoring.</p><p class="algo-mine">Beat logistic regression on my diabetes project: 98%.</p></div>
+        <div class="algo reveal"><h3>K-Nearest Neighbors</h3><div class="dtags"><span class="dtag">Tabular</span><span class="dtag">Vision</span></div><p>Labels a new point by looking at the closest known points.</p><p class="algo-use"><b>Used for:</b> Recommendations, simple image matching.</p></div>
+        <div class="algo reveal"><h3>Support Vector Machine</h3><div class="dtags"><span class="dtag">Tabular</span><span class="dtag">Vision</span><span class="dtag">NLP</span></div><p>Finds the widest gap that separates two classes.</p><p class="algo-use"><b>Used for:</b> Handwriting recognition, text classification.</p></div>
+        <div class="algo reveal"><h3>Convolutional Neural Network</h3><div class="dtags"><span class="dtag">Vision</span></div><p>Slides small filters over an image to find edges, shapes, then objects.</p><p class="algo-use"><b>Used for:</b> Face ID, medical imaging.</p><p class="algo-mine">What I work with daily: sorting scrap metal by type on a conveyor.</p></div>
+        <div class="algo reveal"><h3>Transformer</h3><div class="dtags"><span class="dtag">NLP</span><span class="dtag">GenAI</span></div><p>Uses attention to weigh how every word relates to every other word.</p><p class="algo-use"><b>Used for:</b> ChatGPT, translation, summarizing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Unsupervised · finds structure without labels</span>
+        <h2 class="section-title reveal reveal-delay-1">Four unsupervised algorithms</h2>
+      </div>
+      <div class="algo-grid">
+        <div class="algo reveal"><h3>K-Means Clustering</h3><div class="dtags"><span class="dtag">Tabular</span></div><p>Groups points into K clusters around their averages, no labels needed.</p><p class="algo-use"><b>Used for:</b> Customer segmentation.</p></div>
+        <div class="algo reveal"><h3>PCA</h3><div class="dtags"><span class="dtag">Tabular</span><span class="dtag">Vision</span></div><p>Squeezes many features down to a few that keep the most variation.</p><p class="algo-use"><b>Used for:</b> Visualizing high-dimensional data, compression.</p><p class="algo-mine">Used it in the TensorFlow Embedding Projector (AIML-501, 2.3).</p></div>
+        <div class="algo reveal"><h3>GAN</h3><div class="dtags"><span class="dtag">Vision</span><span class="dtag">GenAI</span></div><p>Two networks compete: one makes fakes, the other tries to catch them.</p><p class="algo-use"><b>Used for:</b> Synthetic images, data augmentation.</p><p class="algo-mine">Generated images are how we filled in rare conveyor-tear examples at work.</p></div>
+        <div class="algo reveal"><h3>Diffusion Model</h3><div class="dtags"><span class="dtag">Vision</span><span class="dtag">GenAI</span></div><p>Learns to remove noise step by step until an image appears.</p><p class="algo-use"><b>Used for:</b> DALL-E, Stable Diffusion, Midjourney.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="takeaway">
+    <div class="takeaway-bg" aria-hidden="true">ML</div>
+    <div class="takeaway-inner reveal">
+      <p class="takeaway-text">Start with the data. Rows and columns, pixels, words, or new content to create. That narrows the list fast.</p>
+      <p class="takeaway-sub">Then pick the simplest algorithm that works.</p>
+    </div>
+  </section>
+
+  <section class="project-info">
+    <div class="project-info-inner">
+      <h2 class="reveal">About This Project</h2>
+      <div class="info-grid reveal reveal-delay-1">
+        <span class="info-label">Introduction</span>
+        <span class="info-text">A one-page reference for choosing a machine learning algorithm based on the type of data and problem.</span>
+        <span class="info-label">Description</span>
+        <span class="info-text">A framework of twelve algorithms showing learning type, application domains, a short explanation, and real-world uses, with notes where I have used them myself.</span>
+        <span class="info-label">Objective</span>
+        <span class="info-text">Make it quick to see how common algorithms relate to each other and which domains they belong to, from tabular data through generative AI.</span>
+        <span class="info-label">Process</span>
+        <span class="info-text">Picked algorithms that cover all four domains, classified each one as supervised or unsupervised, mapped them in a matrix, then grouped them into cards with plain-language explanations and examples from my coursework and work.</span>
+        <span class="info-label">Tools</span>
+        <span class="info-text">HTML, CSS, course readings.</span>
+        <span class="info-label">Value</span>
+        <span class="info-text">Helps someone new to ML narrow down options before they start building.</span>
+        <span class="info-label">Unique Value</span>
+        <span class="info-text">Ties several algorithms to things I have actually built: a random forest diabetes classifier, a decision tree walkthrough, and vision models for scrap metal sorting.</span>
+        <span class="info-label">Relevance</span>
+        <span class="info-text">Algorithm selection is the first real decision in any ML project, and picking the wrong family wastes time and data.</span>
+        <span class="info-label">References</span>
+        <span class="info-text">Microsoft. (2025). <em>Machine learning algorithms</em>. Azure. · Trojahn, M., & Costa, B. (2024). <em>What are the differences between AI, ML, DL, and Gen AI?</em> e-core. · Cloud Simplified. (2024). <em>Unraveling the differences between AI, ML, DL, and GenAI</em> [Video]. YouTube. · AIML-501, Indiana Wesleyan University.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">© 2026 Abel Edea · AIML-501 · Indiana Wesleyan University</footer>
+  <script>
+    const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
