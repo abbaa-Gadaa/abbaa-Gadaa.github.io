@@ -317,12 +317,12 @@
         <h2 class="section-title reveal reveal-delay-1">Hosting, compute and dependencies</h2>
       </div>
       <div class="grid3">
-        <div class="box reveal"><span class="tag">Hosting</span><h3>University-owned servers</h3><p>The system runs on servers the university owns. The on-site IT team maintains and debugs it, and their managers own it and delegate the work. Whether any part needs outside support is still an open question.</p></div>
+        <div class="box reveal"><span class="tag">Hosting</span><h3>University-owned servers</h3><p>The rules, dashboard and document store run on servers the university owns. The on-site IT team maintains and debugs it, their managers own it and delegate the work, and a data manager owns the data feeds and the name map. Whether any part needs outside support is still an open question.</p></div>
         <div class="box reveal reveal-delay-1"><span class="tag">Compute</span><h3>Light, mostly overnight</h3><p>Rule scoring is simple math. AI reviews run once a night per student, so speed matters less than reliability. Chat answers for advisors should take seconds.</p></div>
-        <div class="box reveal reveal-delay-2"><span class="tag">Dependencies</span><h3>One AI model, decided later</h3><p>Either an AI provider's service under a university agreement, or a model hosted on university servers. Not decided; it depends on cost, the provider's terms, and what IT can support.</p></div>
+        <div class="box reveal reveal-delay-2"><span class="tag">Dependencies</span><h3>A managed AI service</h3><p>A model from a major provider, such as Anthropic (Claude) or OpenAI, used under a university agreement. It only ever receives token-only records, and the model version is pinned.</p></div>
       </div>
       <div class="grid2">
-        <div class="box reveal"><span class="tag">Cost drivers</span><h3>What drives the cost</h3><ul><li>Connecting to the student information system (likely the biggest piece)</li><li>Staff time: IT support, a rules owner, advisor training</li><li>AI usage, which grows with the number of students reviewed</li><li>Servers, storage and backups</li><li>Security, privacy and legal review</li></ul><p style="margin-top:0.6rem;font-size:0.78rem">No dollar figures yet; those need quotes and an IT estimate.</p></div>
+        <div class="box reveal"><span class="tag">Cost drivers</span><h3>What drives the cost</h3><ul><li>Connecting to the student information system (likely the biggest piece)</li><li>Staff time: on-site IT, a data manager, a rules owner, advisor training</li><li>AI usage, which grows with the number of students reviewed</li><li>Servers, storage and backups</li><li>Security, privacy and legal review</li></ul><p style="margin-top:0.6rem;font-size:0.78rem">No dollar figures yet; those need quotes and an IT estimate.</p></div>
         <div class="box reveal reveal-delay-1"><span class="tag">Change management</span><h3>Start small</h3><ul><li>Pilot with a few advisors for one term</li><li>Train advisors that "not flagged" does not mean "fine"</li><li>Collect feedback and outreach marks before wider rollout</li><li>New rule versions go live only after approval</li></ul></div>
       </div>
     </div>
@@ -338,13 +338,13 @@
         <table class="tbl">
           <thead><tr><th>Control</th><th>Plan</th></tr></thead>
           <tbody>
-            <tr><th>Access</th><td>School sign-in. Each advisor sees only their own students. The name-to-token map is admin-only.</td></tr>
-            <tr><th>Retention</th><td>Data kept only as long as school policy allows. The AI provider must not store requests or train on them.</td></tr>
+            <tr><th>Access</th><td>School sign-in with multi-factor. Each advisor sees only their own students, and access is reviewed each term. The name-to-token map is admin-only, owned by the data manager.</td></tr>
+            <tr><th>Retention</th><td>Proposed, to confirm with the registrar: flags expire at the end of the term, AI logs are kept for one year without names, and the name map is kept only while the student is enrolled. The AI provider stores nothing and trains on nothing.</td></tr>
             <tr><th>Encryption</th><td>In transit and at rest.</td></tr>
             <tr><th>Logging</th><td>Every record view and every AI request is logged.</td></tr>
-            <tr><th>Updates</th><td>Rules and AI instructions reviewed every term, or sooner if monitoring flags a problem. Each rule version is saved so it can be rolled back.</td></tr>
+            <tr><th>Updates</th><td>Rules reviewed and retrained each term. Campus resource guides refreshed when offices update them. The AI model version is pinned and any upgrade is retested first. AI instructions are versioned and changed only with approval. Every version is saved so it can be rolled back.</td></tr>
             <tr><th>Security review</th><td>IT security reviews the architecture before launch and after major changes.</td></tr>
-            <tr><th>Incident response</th><td>If a leak is suspected: pause AI calls, notify IT security and the privacy office, review the logs, and inform affected people as school policy requires.</td></tr>
+            <tr><th>Incident response</th><td>If a leak or misuse is suspected, the AI feature is paused immediately. IT security investigates within 24 hours (proposed), the privacy office decides on notification, and the cause is fixed and documented before restarting.</td></tr>
           </tbody>
         </table>
       </div>
@@ -381,7 +381,7 @@
         <h2 class="section-title reveal reveal-delay-1">Approvals and boundaries</h2>
       </div>
       <div class="grid2">
-        <div class="box reveal"><span class="tag">Must be confirmed first</span><ul><li>FERPA review by the privacy office</li><li>Registrar and financial aid sign-off on enrollment and tuition data</li><li>Signed data agreement with any AI provider or vendor: retention, subprocessors, no training on our data</li><li>IT security review of the architecture</li><li>Validation on our own students, not just public data</li></ul></div>
+        <div class="box reveal"><span class="tag">Must be confirmed first</span><ul><li>FERPA review by the privacy office</li><li>Registrar and financial aid sign-off on enrollment and tuition data</li><li>Signed data agreement with any AI provider or vendor: retention, subprocessors, no training on our data</li><li>IT security review of the architecture</li><li>A notice to students that this support system exists</li><li>Validation on our own students, not just public data</li></ul></div>
         <div class="box reveal reveal-delay-1"><span class="tag">May / must not</span><ul><li><b>May:</b> suggest which students an advisor might check in with, explain why, and draft a supportive message for the advisor to edit.</li><li><b>Must not:</b> contact students on its own, make or recommend grade, aid, enrollment or discipline decisions, use demographics to flag anyone, or send names to the AI.</li></ul></div>
       </div>
       <div class="grid3">
