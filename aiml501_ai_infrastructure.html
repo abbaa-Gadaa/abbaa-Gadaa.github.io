@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Running a Student Early-Alert System – AIML-501 – Abel Edea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg: #FAF4EB;
+      --bg-warm: #F3EAD8;
+      --bg-dark: #1B1B18;
+      --text: #2C2C28;
+      --text-muted: #7A776D;
+      --text-light: #A09C92;
+      --accent: #8B6E4E;
+      --accent-light: #C4A97D;
+      --border: rgba(0,0,0,0.08);
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+
+    .nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      padding: 1.5rem 3rem; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(250, 244, 235, 0.85);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-back {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted); transition: color 0.3s;
+    }
+    .nav-back:hover { color: var(--text); }
+    .nav-title {
+      font-family: var(--serif); font-size: 1rem;
+      color: var(--text-muted); font-style: italic;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 8rem 2rem 6rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(12rem, 28vw, 24rem);
+      font-weight: 400; color: rgba(0,0,0,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .hero-label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 2rem; position: relative;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 400; line-height: 1.05; color: var(--text);
+      margin-bottom: 2rem; max-width: 850px; position: relative;
+    }
+    .hero-sub {
+      font-size: 1.15rem; color: var(--text-muted);
+      max-width: 460px; line-height: 1.8; position: relative;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 3rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--text-light);
+    }
+    .scroll-line {
+      width: 1px; height: 48px; background: var(--accent-light);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+    @keyframes scroll-pulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    .section { padding: 6rem 3rem; position: relative; }
+    .section--warm { background: var(--bg-warm); }
+    .section-inner { max-width: 1000px; margin: 0 auto; }
+
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1),
+                  transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .two-col--reverse .col-text { order: 2; }
+    .two-col--reverse .col-visual { order: 1; }
+
+    .section-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem; display: block;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400; line-height: 1.15; color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+    .section-text {
+      font-size: 1rem; color: var(--text-muted); line-height: 1.8;
+    }
+    .section-text + .section-text { margin-top: 1rem; }
+
+    .img-frame {
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .img-frame img { width: 100%; display: block; }
+
+    .full-image {
+      max-width: 900px; margin: 0 auto;
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .full-image img { width: 100%; display: block; }
+
+    .divider {
+      max-width: 1000px; margin: 0 auto;
+      border: none; border-top: 1px solid var(--border);
+    }
+
+    /* ── Centered section ──────────────────── */
+    .centered-section {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .centered-section .section-text {
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 560px;
+    }
+
+    .takeaway {
+      padding: 6rem 3rem; text-align: center;
+      background: var(--bg-dark); color: #E8E4DC;
+      position: relative; overflow: hidden;
+    }
+    .takeaway-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(10rem, 25vw, 20rem);
+      font-weight: 400; color: rgba(255,255,255,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .takeaway-inner { max-width: 650px; margin: 0 auto; position: relative; }
+    .takeaway-text {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 400; line-height: 1.5; color: #F5F0E8;
+    }
+    .takeaway-sub { margin-top: 1.5rem; font-size: 0.85rem; color: #7A776D; letter-spacing: 0.04em; }
+
+    .project-info { padding: 6rem 3rem; border-top: 1px solid var(--border); }
+    .project-info-inner { max-width: 800px; margin: 0 auto; }
+    .project-info h2 {
+      font-family: var(--serif); font-size: 1.8rem;
+      font-weight: 400; color: var(--text);
+      text-align: center; margin-bottom: 3.5rem;
+    }
+    .info-grid { display: grid; grid-template-columns: 120px 1fr; gap: 2rem 2.5rem; }
+    .info-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent); padding-top: 0.15rem;
+    }
+    .info-text { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
+
+    .footer {
+      text-align: center; padding: 3rem 2rem;
+      background: var(--bg-dark); color: #5A574F;
+      font-size: 0.8rem; letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 900px) {
+      .nav { padding: 1.25rem 1.5rem; }
+      .section { padding: 4rem 1.5rem; }
+      .two-col { grid-template-columns: 1fr; gap: 2.5rem; }
+      .two-col--reverse .col-text,
+      .two-col--reverse .col-visual { order: unset; }
+      .info-grid { grid-template-columns: 1fr; gap: 0.5rem 0; }
+      .info-label { padding-top: 1rem; }
+      .takeaway { padding: 5rem 1.5rem; }
+      .project-info { padding: 4rem 1.5rem; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
+    }
+    .flow { display:flex; align-items:stretch; gap:0.6rem; margin-top:3rem; }
+    .flow-step { flex:1; background:#fff; border:1px solid var(--border); border-radius:1rem; padding:1.25rem; }
+    .flow-step .n { font-size:0.65rem; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:0.4rem; }
+    .flow-step h3 { font-family:var(--serif); font-weight:400; font-size:1.3rem; margin-bottom:0.5rem; line-height:1.2; }
+    .flow-step p { font-size:0.84rem; color:var(--text-muted); line-height:1.6; margin-bottom:0.75rem; }
+    .flow-step em { display:block; font-size:0.74rem; font-weight:600; font-style:normal; color:var(--accent); border-top:1px dashed var(--accent-light); padding-top:0.5rem; }
+    .flow-arrow { align-self:center; font-size:1.4rem; color:var(--accent-light); }
+    .flow-loop { margin-top:1rem; text-align:center; font-size:0.8rem; color:var(--text-light); }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; margin-top:3rem; }
+    .grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:1.25rem; margin-top:3rem; }
+    .box { background:var(--bg); border:1px solid var(--border); border-radius:1rem; padding:1.4rem; }
+    .section--warm .box { background:#FBF7F0; }
+    .box h3 { font-family:var(--serif); font-weight:400; font-size:1.3rem; margin-bottom:0.5rem; }
+    .box p, .box li { font-size:0.88rem; color:var(--text-muted); line-height:1.65; }
+    .box ul { padding-left:1.1rem; } .box li + li { margin-top:0.35rem; }
+    .box .tag { display:inline-block; font-size:0.62rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent-light); border-radius:999px; padding:0.15rem 0.55rem; margin-bottom:0.6rem; }
+    .tbl-wrap { max-width:900px; margin:3rem auto 0; background:#fff; border:1px solid var(--border); border-radius:1rem; padding:1.25rem; overflow-x:auto; }
+    .tbl { width:100%; border-collapse:collapse; font-size:0.88rem; min-width:560px; }
+    .tbl th, .tbl td { padding:0.75rem 0.7rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; line-height:1.55; }
+    .tbl thead th { font-size:0.66rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+    .tbl tbody th { font-weight:600; color:var(--text); width:22%; }
+    .tbl td { color:var(--text-muted); }
+    .tbl tr:last-child th, .tbl tr:last-child td { border-bottom:none; }
+    .tbl .pick { background:#F7F1E6; }
+    .note { max-width:900px; margin:1rem auto 0; font-size:0.78rem; color:var(--text-light); text-align:center; }
+    .status { display:inline-block; margin-top:2rem; font-size:0.72rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:#8A3B12; background:#F8E7DA; border-radius:999px; padding:0.45rem 1rem; position:relative; }
+    @media (max-width: 1000px) { .grid3 { grid-template-columns:1fr 1fr; } .flow { flex-direction:column; } .flow-arrow { transform:rotate(90deg); } }
+    @media (max-width: 700px) { .grid3, .grid2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="nav"><a href="index.html" class="nav-back">← Portfolio</a><span class="nav-title">AIML-501 · AI Infrastructure</span></nav>
+
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">AI</div>
+    <span class="hero-label reveal">AIML-501 · Artifact 3 · AI infrastructure</span>
+    <h1 class="reveal reveal-delay-1">Running a Student<br>Early-Alert System</h1>
+    <p class="hero-sub reveal reveal-delay-2">An infrastructure brief for an advisor dashboard with an AI assistant: how it would run, who owns each piece, and why it is not ready to deploy yet.</p>
+    <span class="status reveal reveal-delay-3">Recommendation: do not deploy yet</span>
+    <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+  </section>
+
+  <section class="section" style="padding-top:2rem">
+    <div class="section-inner">
+      <div class="two-col">
+        <div class="col-text">
+          <span class="section-label reveal">The use case</span>
+          <h2 class="section-title reveal reveal-delay-1">Help advisors reach students before they leave</h2>
+          <p class="section-text reveal reveal-delay-2">Academic advisors use the dashboard to see which students might need a check-in. Students are the people affected; they never see a score and are never contacted automatically.</p>
+          <p class="section-text reveal reveal-delay-2">Our residency team built a prototype on a public dataset. This brief is about what it would take to run something like it at a real university.</p>
+        </div>
+        <div class="col-visual">
+          <div class="box reveal reveal-delay-1">
+            <span class="tag">Technical approach</span>
+            <ul>
+              <li><b>Flag rules</b> learned with logistic regression on four inputs: courses passed, GPA, tuition status, scholarship.</li>
+              <li><b>An existing AI model</b> reads each student's record plus the rules (retrieval), sets the priority, and explains why. It is not trained or fine-tuned.</li>
+              <li><b>The advisor decides</b> whether to reach out. The AI only drafts a message.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Data flow</span>
+        <h2 class="section-title reveal reveal-delay-1">Five steps, five owners</h2>
+        <p class="section-text reveal reveal-delay-2">Names stay inside the university. The AI only ever sees a token like S-4107.</p>
+      </div>
+      <div class="flow reveal reveal-delay-1">
+        <div class="flow-step"><span class="n">1 · Source</span><h3>Student records</h3><p>Courses passed, GPA, tuition and scholarship status from the student information system.</p><em>Owner: Registrar and IT</em></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="n">2 · Prepare</span><h3>Privacy layer</h3><p>Swaps names for tokens and keeps the name map locked to admins.</p><em>Owner: IT security</em></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="n">3 · Model</span><h3>Rules + AI review</h3><p>Rules score the record; the AI reads the record and rule documents, then sets priority and reasons.</p><em>Owner: Student success data team</em></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="n">4 · Human review</span><h3>Advisor dashboard</h3><p>Priority, reasons, and a draft message. The advisor decides and sends anything themselves.</p><em>Owner: Advisors</em></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="n">5 · Monitor</span><h3>Feedback</h3><p>Outreach marks, catch rate, fairness by group, and access logs, reviewed each term.</p><em>Owner: Student success leadership</em></div>
+      </div>
+      <p class="flow-loop reveal">↺ What advisors mark as "Not needed" goes back to the rules owner for the next review.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Architecture</span>
+        <h2 class="section-title reveal reveal-delay-1">Hosting, compute and dependencies</h2>
+      </div>
+      <div class="grid3">
+        <div class="box reveal"><span class="tag">Hosting</span><h3>University-owned servers</h3><p>The system runs on servers the university owns. The on-site IT team maintains and debugs it, and their managers own it and delegate the work. Whether any part needs outside support is still an open question.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Compute</span><h3>Light, mostly overnight</h3><p>Rule scoring is simple math. AI reviews run once a night per student, so speed matters less than reliability. Chat answers for advisors should take seconds.</p></div>
+        <div class="box reveal reveal-delay-2"><span class="tag">Dependencies</span><h3>One AI model, decided later</h3><p>Either an AI provider's service under a university agreement, or a model hosted on university servers. Not decided; it depends on cost, the provider's terms, and what IT can support.</p></div>
+      </div>
+      <div class="grid2">
+        <div class="box reveal"><span class="tag">Cost drivers</span><h3>What drives the cost</h3><ul><li>Connecting to the student information system (likely the biggest piece)</li><li>Staff time: IT support, a rules owner, advisor training</li><li>AI usage, which grows with the number of students reviewed</li><li>Servers, storage and backups</li><li>Security, privacy and legal review</li></ul><p style="margin-top:0.6rem;font-size:0.78rem">No dollar figures yet; those need quotes and an IT estimate.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Change management</span><h3>Start small</h3><ul><li>Pilot with a few advisors for one term</li><li>Train advisors that "not flagged" does not mean "fine"</li><li>Collect feedback and outreach marks before wider rollout</li><li>New rule versions go live only after approval</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Controls</span>
+        <h2 class="section-title reveal reveal-delay-1">Security and operations</h2>
+      </div>
+      <div class="tbl-wrap reveal reveal-delay-1">
+        <table class="tbl">
+          <thead><tr><th>Control</th><th>Plan</th></tr></thead>
+          <tbody>
+            <tr><th>Access</th><td>School sign-in. Each advisor sees only their own students. The name-to-token map is admin-only.</td></tr>
+            <tr><th>Retention</th><td>Data kept only as long as school policy allows. The AI provider must not store requests or train on them.</td></tr>
+            <tr><th>Encryption</th><td>In transit and at rest.</td></tr>
+            <tr><th>Logging</th><td>Every record view and every AI request is logged.</td></tr>
+            <tr><th>Updates</th><td>Rules and AI instructions reviewed every term, or sooner if monitoring flags a problem. Each rule version is saved so it can be rolled back.</td></tr>
+            <tr><th>Security review</th><td>IT security reviews the architecture before launch and after major changes.</td></tr>
+            <tr><th>Incident response</th><td>If a leak is suspected: pause AI calls, notify IT security and the privacy office, review the logs, and inform affected people as school policy requires.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Alternatives</span>
+        <h2 class="section-title reveal reveal-delay-1">Why not the vendor's cloud?</h2>
+        <p class="section-text reveal reveal-delay-2">A vendor offered to take identifiable student records into its own cloud. Its retention, subprocessors and agreement terms are unverified.</p>
+      </div>
+      <div class="tbl-wrap reveal reveal-delay-1">
+        <table class="tbl">
+          <thead><tr><th></th><th class="pick">University servers, de-identified AI (ours)</th><th>Vendor cloud, identifiable records</th></tr></thead>
+          <tbody>
+            <tr><th>Data control</th><td class="pick">Stays with the university</td><td>Leaves the university; terms unverified</td></tr>
+            <tr><th>Privacy risk</th><td class="pick">AI sees tokens only</td><td>Names and records sit with a third party</td></tr>
+            <tr><th>Setup</th><td class="pick">More work: integration and IT time</td><td>Faster to start</td></tr>
+            <tr><th>Maintenance</th><td class="pick">On-site IT owns updates and fixes</td><td>Vendor owns it; less control over changes</td></tr>
+            <tr><th>Approvals</th><td class="pick">Internal reviews plus an AI provider agreement</td><td>Full vendor review and contract before any records move</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note reveal">What a vendor advertises is not the same as a signed, approved agreement.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Before any real records</span>
+        <h2 class="section-title reveal reveal-delay-1">Approvals and boundaries</h2>
+      </div>
+      <div class="grid2">
+        <div class="box reveal"><span class="tag">Must be confirmed first</span><ul><li>FERPA review by the privacy office</li><li>Registrar and financial aid sign-off on enrollment and tuition data</li><li>Signed data agreement with any AI provider or vendor: retention, subprocessors, no training on our data</li><li>IT security review of the architecture</li><li>Validation on our own students, not just public data</li></ul></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">May / must not</span><ul><li><b>May:</b> suggest which students an advisor might check in with, explain why, and draft a supportive message for the advisor to edit.</li><li><b>Must not:</b> contact students on its own, make or recommend grade, aid, enrollment or discipline decisions, use demographics to flag anyone, or send names to the AI.</li></ul></div>
+      </div>
+      <div class="grid3">
+        <div class="box reveal"><span class="tag">Pause if</span><p>A data leak is suspected, an approval is missing or withdrawn, or the AI provider changes its terms.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Roll back if</span><p>A new rule version catches fewer leavers, one group of students gets caught noticeably less often, or AI reasons stop matching the records. Roll back to the last approved rule version, or to rules only.</p></div>
+        <div class="box reveal reveal-delay-2"><span class="tag">Retire if</span><p>Tests on our own students show it does no better than advisors already do, approvals are withdrawn for good, or advisors treat the label as a judgment of the student.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="takeaway">
+    <div class="takeaway-bg" aria-hidden="true">AI</div>
+    <div class="takeaway-inner reveal">
+      <p class="takeaway-text">The design holds up on public data. Our own students, the approvals, and the connection to school systems come before any launch.</p>
+      <p class="takeaway-sub">Technical feasibility is not legal permission.</p>
+    </div>
+  </section>
+
+  <section class="project-info">
+    <div class="project-info-inner">
+      <h2 class="reveal">About This Project</h2>
+      <div class="info-grid reveal reveal-delay-1">
+        <span class="info-label">Introduction</span>
+        <span class="info-text">An infrastructure and governance brief for a student early-alert system, written for the AIML-501 residency (Scenario A: Student Success and Retention).</span>
+        <span class="info-label">Description</span>
+        <span class="info-text">Covers the data flow and owners, hosting and compute, controls, cost drivers, a comparison with a vendor's cloud offer, required approvals, and when to pause, roll back, or retire the system.</span>
+        <span class="info-label">Objective</span>
+        <span class="info-text">Show how an AI system could run securely at a university, and be clear about what has to happen before it touches real student records.</span>
+        <span class="info-label">Process</span>
+        <span class="info-text">Our team chose rules plus AI, built flag rules from a public dataset with an 80/10/10 split, built a prototype advisor dashboard with a privacy layer, then worked through Challenge 4's infrastructure and governance questions.</span>
+        <span class="info-label">Tools</span>
+        <span class="info-text">Python (scikit-learn), HTML, CSS, an AI model with retrieval, course readings.</span>
+        <span class="info-label">Value</span>
+        <span class="info-text">Gives a university a realistic picture of what running an AI early-alert tool involves beyond the model itself.</span>
+        <span class="info-label">Unique Value</span>
+        <span class="info-text">Based on a prototype we actually built, so the privacy layer, rules, and advisor workflow are concrete rather than hypothetical.</span>
+        <span class="info-label">Relevance</span>
+        <span class="info-text">Most AI projects fail on data access, approvals and operations rather than the model. This brief puts those first.</span>
+        <span class="info-label">References</span>
+        <span class="info-text">Realinho, V., Vieira Martins, M., Machado, J., &amp; Baptista, L. (2021). <em>Predict students' dropout and academic success</em> [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5MC89 · U.S. Department of Education. (n.d.). <em>Family Educational Rights and Privacy Act (FERPA)</em>. https://studentprivacy.ed.gov/ferpa</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">© 2026 Abel Edea · AIML-501 · Indiana Wesleyan University</footer>
+  <script>
+    const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
