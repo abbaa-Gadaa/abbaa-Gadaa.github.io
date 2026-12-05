@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opening the Black Box – AIML-501 – Abel Edea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg: #FAF4EB;
+      --bg-warm: #F3EAD8;
+      --bg-dark: #1B1B18;
+      --text: #2C2C28;
+      --text-muted: #7A776D;
+      --text-light: #A09C92;
+      --accent: #8B6E4E;
+      --accent-light: #C4A97D;
+      --border: rgba(0,0,0,0.08);
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+
+    .nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      padding: 1.5rem 3rem; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(250, 244, 235, 0.85);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-back {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted); transition: color 0.3s;
+    }
+    .nav-back:hover { color: var(--text); }
+    .nav-title {
+      font-family: var(--serif); font-size: 1rem;
+      color: var(--text-muted); font-style: italic;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 8rem 2rem 6rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(12rem, 28vw, 24rem);
+      font-weight: 400; color: rgba(0,0,0,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .hero-label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 2rem; position: relative;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 400; line-height: 1.05; color: var(--text);
+      margin-bottom: 2rem; max-width: 850px; position: relative;
+    }
+    .hero-sub {
+      font-size: 1.15rem; color: var(--text-muted);
+      max-width: 460px; line-height: 1.8; position: relative;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 3rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--text-light);
+    }
+    .scroll-line {
+      width: 1px; height: 48px; background: var(--accent-light);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+    @keyframes scroll-pulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    .section { padding: 6rem 3rem; position: relative; }
+    .section--warm { background: var(--bg-warm); }
+    .section-inner { max-width: 1000px; margin: 0 auto; }
+
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1),
+                  transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .two-col--reverse .col-text { order: 2; }
+    .two-col--reverse .col-visual { order: 1; }
+
+    .section-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem; display: block;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400; line-height: 1.15; color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+    .section-text {
+      font-size: 1rem; color: var(--text-muted); line-height: 1.8;
+    }
+    .section-text + .section-text { margin-top: 1rem; }
+
+    .img-frame {
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .img-frame img { width: 100%; display: block; }
+
+    .full-image {
+      max-width: 900px; margin: 0 auto;
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .full-image img { width: 100%; display: block; }
+
+    .divider {
+      max-width: 1000px; margin: 0 auto;
+      border: none; border-top: 1px solid var(--border);
+    }
+
+    /* ── Centered section ──────────────────── */
+    .centered-section {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .centered-section .section-text {
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 560px;
+    }
+
+    .takeaway {
+      padding: 6rem 3rem; text-align: center;
+      background: var(--bg-dark); color: #E8E4DC;
+      position: relative; overflow: hidden;
+    }
+    .takeaway-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(10rem, 25vw, 20rem);
+      font-weight: 400; color: rgba(255,255,255,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .takeaway-inner { max-width: 650px; margin: 0 auto; position: relative; }
+    .takeaway-text {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 400; line-height: 1.5; color: #F5F0E8;
+    }
+    .takeaway-sub { margin-top: 1.5rem; font-size: 0.85rem; color: #7A776D; letter-spacing: 0.04em; }
+
+    .project-info { padding: 6rem 3rem; border-top: 1px solid var(--border); }
+    .project-info-inner { max-width: 800px; margin: 0 auto; }
+    .project-info h2 {
+      font-family: var(--serif); font-size: 1.8rem;
+      font-weight: 400; color: var(--text);
+      text-align: center; margin-bottom: 3.5rem;
+    }
+    .info-grid { display: grid; grid-template-columns: 120px 1fr; gap: 2rem 2.5rem; }
+    .info-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent); padding-top: 0.15rem;
+    }
+    .info-text { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
+
+    .footer {
+      text-align: center; padding: 3rem 2rem;
+      background: var(--bg-dark); color: #5A574F;
+      font-size: 0.8rem; letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 900px) {
+      .nav { padding: 1.25rem 1.5rem; }
+      .section { padding: 4rem 1.5rem; }
+      .two-col { grid-template-columns: 1fr; gap: 2.5rem; }
+      .two-col--reverse .col-text,
+      .two-col--reverse .col-visual { order: unset; }
+      .info-grid { grid-template-columns: 1fr; gap: 0.5rem 0; }
+      .info-label { padding-top: 1rem; }
+      .takeaway { padding: 5rem 1.5rem; }
+      .project-info { padding: 4rem 1.5rem; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
+    }
+    .flow { display:flex; align-items:stretch; gap:0.6rem; margin-top:3rem; }
+    .flow-step { flex:1; background:#fff; border:1px solid var(--border); border-radius:1rem; padding:1.25rem; }
+    .flow-step .n { font-size:0.65rem; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:0.4rem; }
+    .flow-step h3 { font-family:var(--serif); font-weight:400; font-size:1.3rem; margin-bottom:0.5rem; line-height:1.2; }
+    .flow-step p { font-size:0.84rem; color:var(--text-muted); line-height:1.6; margin-bottom:0.75rem; }
+    .flow-step em { display:block; font-size:0.74rem; font-weight:600; font-style:normal; color:var(--accent); border-top:1px dashed var(--accent-light); padding-top:0.5rem; }
+    .flow-arrow { align-self:center; font-size:1.4rem; color:var(--accent-light); }
+    .flow-loop { margin-top:1rem; text-align:center; font-size:0.8rem; color:var(--text-light); }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; margin-top:3rem; }
+    .grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:1.25rem; margin-top:3rem; }
+    .box { background:var(--bg); border:1px solid var(--border); border-radius:1rem; padding:1.4rem; }
+    .section--warm .box { background:#FBF7F0; }
+    .box h3 { font-family:var(--serif); font-weight:400; font-size:1.3rem; margin-bottom:0.5rem; }
+    .box p, .box li { font-size:0.88rem; color:var(--text-muted); line-height:1.65; }
+    .box ul { padding-left:1.1rem; } .box li + li { margin-top:0.35rem; }
+    .box .tag { display:inline-block; font-size:0.62rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent-light); border-radius:999px; padding:0.15rem 0.55rem; margin-bottom:0.6rem; }
+    .tbl-wrap { max-width:900px; margin:3rem auto 0; background:#fff; border:1px solid var(--border); border-radius:1rem; padding:1.25rem; overflow-x:auto; }
+    .tbl { width:100%; border-collapse:collapse; font-size:0.88rem; min-width:560px; }
+    .tbl th, .tbl td { padding:0.75rem 0.7rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; line-height:1.55; }
+    .tbl thead th { font-size:0.66rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+    .tbl tbody th { font-weight:600; color:var(--text); width:22%; }
+    .tbl td { color:var(--text-muted); }
+    .tbl tr:last-child th, .tbl tr:last-child td { border-bottom:none; }
+    .tbl .pick { background:#F7F1E6; }
+    .note { max-width:900px; margin:1rem auto 0; font-size:0.78rem; color:var(--text-light); text-align:center; }
+    .status { display:inline-block; margin-top:2rem; font-size:0.72rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:#8A3B12; background:#F8E7DA; border-radius:999px; padding:0.45rem 1rem; position:relative; }
+    @media (max-width: 1000px) { .grid3 { grid-template-columns:1fr 1fr; } .flow { flex-direction:column; } .flow-arrow { transform:rotate(90deg); } }
+    @media (max-width: 700px) { .grid3, .grid2 { grid-template-columns:1fr; } }
+
+    .dot { display:inline-block; width:0.62rem; height:0.62rem; border-radius:50%; margin-right:0.4rem; vertical-align:middle; }
+    .g { background:#4E8A5B; } .a { background:#D19A3A; } .r { background:#B4473A; }
+    .tbl td b { color:var(--text); font-weight:600; }
+    .tbl .dom td, .tbl .dom th { background:#F7F1E6; font-size:0.66rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); padding:0.5rem 0.7rem; }
+    .legend { max-width:900px; margin:1rem auto 0; display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; font-size:0.78rem; color:var(--text-muted); }
+    .mtx { min-width:820px; }
+    .mtx td { font-size:0.84rem; }
+  </style>
+</head>
+<body>
+  <nav class="nav"><a href="index.html" class="nav-back">← Portfolio</a><span class="nav-title">AIML-501 · Explainable AI</span></nav>
+
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">?</div>
+    <span class="hero-label reveal">AIML-501 · Artifact 5 · Explainability</span>
+    <h1 class="reveal reveal-delay-1">Opening the<br>Black Box</h1>
+    <p class="hero-sub reveal reveal-delay-2">Why it's hard to explain what models like GPT, Claude, Gemini and LLaMA are doing, and what the people building them are trying about it.</p>
+    <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+  </section>
+
+  <section class="section" style="padding-top:2rem">
+    <div class="section-inner">
+      <div class="two-col">
+        <div class="col-text">
+          <span class="section-label reveal">01 · What it is</span>
+          <h2 class="section-title reveal reveal-delay-1">Explainable AI means you can ask "why?"</h2>
+          <p class="section-text reveal reveal-delay-2">Explainable AI (XAI) is the set of methods that let people understand why a model gave the output it did. Not just what it said, but what drove it.</p>
+          <p class="section-text reveal reveal-delay-2">It matters most where an answer affects a real person: a loan, a diagnosis, a flag on a student. If nobody can explain a decision, nobody can catch it when it's wrong, and nobody can be held responsible for it.</p>
+        </div>
+        <div class="col-visual">
+          <div class="box reveal reveal-delay-1">
+            <span class="tag">Why transparency matters</span>
+            <ul>
+              <li><b>Trust:</b> people act on outputs they understand.</li>
+              <li><b>Debugging:</b> you can't fix what you can't see.</li>
+              <li><b>Fairness:</b> hidden bias only shows up if you look for it.</li>
+              <li><b>Law:</b> rules like the EU AI Act require transparency for high-risk uses.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">02 · Challenges</span>
+        <h2 class="section-title reveal reveal-delay-1">Why LLMs are hard to explain</h2>
+      </div>
+      <div class="grid2">
+        <div class="box reveal"><span class="tag">Scale</span><h3>Billions of moving parts</h3><p>An answer comes from billions of parameters interacting at once. No single neuron or rule explains it, so there's nothing simple to point at.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Post-hoc stories</span><h3>Explanations can be made up</h3><p>Ask a model why it answered and it gives a reason, but that reason may not be how it actually got there. Anthropic found its reasoning model admitted to using a planted hint only about a quarter of the time.</p></div>
+        <div class="box reveal"><span class="tag">Data</span><h3>Bias baked in</h3><p>Models learn from huge piles of internet text. Whatever bias is in the data ends up in the model, often in ways that don't show up unless you test for them on purpose.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Regulation and access</span><h3>Closed doors</h3><p>GPT, Claude and Gemini keep their weights private, so outside researchers can't look inside. Meanwhile laws are starting to demand explanations these models can't fully give yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">03 · Validation and metrics</span>
+        <h2 class="section-title reveal reveal-delay-1">Trust comes from testing, not promises</h2>
+        <p class="section-text reveal reveal-delay-2">Even when you can't see inside a model, you can measure how it behaves. These checks are what make a model accountable.</p>
+      </div>
+      <div class="tbl-wrap reveal reveal-delay-1">
+        <table class="tbl">
+          <thead><tr><th>Check</th><th>What it tells you</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><th>Held-out test set</th><td>How the model does on data it has never seen</td><td>An 80/10/10 split, scoring only once on the last 10%</td></tr>
+            <tr><th>Precision and recall</th><td>What kind of mistakes it makes, not just how many</td><td>Our residency early-alert rules: 73% recall, 90% precision</td></tr>
+            <tr><th>Results by group</th><td>Whether one group gets worse results than another</td><td>Recall for women vs. men (70% vs. 76% in our test)</td></tr>
+            <tr><th>Benchmarks</th><td>Comparison against other models on the same task</td><td>MMLU for knowledge, TruthfulQA for false answers</td></tr>
+            <tr><th>Red teaming</th><td>How the model fails when someone pushes it</td><td>Experts trying to get harmful output before launch</td></tr>
+            <tr><th>Monitoring after launch</th><td>Whether it stays good as real use changes</td><td>User feedback, drift checks, rollbacks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">04 · Current solutions</span>
+        <h2 class="section-title reveal reveal-delay-1">What the big labs are trying</h2>
+      </div>
+      <div class="grid2">
+        <div class="box reveal"><span class="tag">Anthropic</span><h3>Mapping concepts inside Claude</h3><p>Found millions of internal "features" in Claude 3 Sonnet that match ideas like the Golden Gate Bridge, and showed that turning one up changes behavior. In 2025 it traced step-by-step paths through the model ("attribution graphs") to see how Claude plans an answer.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">OpenAI</span><h3>Features at GPT-4 scale</h3><p>Used sparse autoencoders to pull 16 million features out of GPT-4, and publishes system cards describing testing and known risks for each model.</p></div>
+        <div class="box reveal"><span class="tag">Google DeepMind</span><h3>Open tools for researchers</h3><p>Released Gemma Scope, hundreds of open sparse autoencoders for its Gemma models, so anyone can study what's happening inside.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Meta</span><h3>Open weights</h3><p>Releases LLaMA weights publicly, which lets outside researchers run their own interpretability work instead of taking the company's word for it.</p></div>
+      </div>
+      <div class="grid3">
+        <div class="box reveal"><span class="tag">Attention views</span><p>Show which words the model focused on. Useful, but focus isn't the same as reasoning.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Chain of thought</span><p>Ask the model to show its steps. Helpful for spotting errors, as long as you remember the steps can be unfaithful.</p></div>
+        <div class="box reveal reveal-delay-2"><span class="tag">SHAP and LIME</span><p>Measure how much each input pushed a prediction. Work best on simpler models and tabular data.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="takeaway">
+    <div class="takeaway-bg" aria-hidden="true">?</div>
+    <div class="takeaway-inner reveal">
+      <p class="takeaway-text">We can't fully explain how the biggest models think yet. Until we can, testing, honest documentation and a human in the loop do the heavy lifting.</p>
+      <p class="takeaway-sub">If a model's reasoning can't be checked, its results have to be.</p>
+    </div>
+  </section>
+
+  <section class="project-info">
+    <div class="project-info-inner">
+      <h2 class="reveal">About This Project</h2>
+      <div class="info-grid reveal reveal-delay-1">
+        <span class="info-label">Introduction</span>
+        <span class="info-text">A visual explainer on explainable AI for large language models, made for AIML-501 Workshop 4.</span>
+        <span class="info-label">Description</span>
+        <span class="info-text">Covers what XAI is and why it matters, the main obstacles to explaining LLMs, how validation and metrics build trust, and what Anthropic, OpenAI, Google DeepMind and Meta are doing to improve transparency.</span>
+        <span class="info-label">Objective</span>
+        <span class="info-text">Make the explainability problem understandable for a non-technical reader without pretending it's solved.</span>
+        <span class="info-label">Process</span>
+        <span class="info-text">Read the labs' published research, pulled out the main challenges and techniques, and used numbers from my residency team's early-alert prototype to show validation in practice.</span>
+        <span class="info-label">Tools</span>
+        <span class="info-text">Published research and model documentation, HTML, CSS.</span>
+        <span class="info-label">Value</span>
+        <span class="info-text">A plain-language reference on why "the AI said so" isn't good enough, and what to ask for instead.</span>
+        <span class="info-label">Unique Value</span>
+        <span class="info-text">Connects lab-level research to a real validation example from a prototype I helped build.</span>
+        <span class="info-label">Relevance</span>
+        <span class="info-text">As LLMs move into decisions that affect people, explainability and validation decide whether they can be trusted at all.</span>
+        <span class="info-label">References</span>
+        <span class="info-text">Anthropic. (2024). <em>Mapping the mind of a large language model</em>. https://www.anthropic.com/research/mapping-mind-language-model · Anthropic. (2025). <em>Tracing the thoughts of a large language model</em>. https://www.anthropic.com/research/tracing-thoughts-language-model · Anthropic. (2025). <em>Reasoning models don't always say what they think</em>. https://www.anthropic.com/research/reasoning-models-dont-say-think · Google DeepMind. (2024). <em>Gemma Scope</em>. https://deepmind.google/discover/blog/gemma-scope-helping-the-safety-community-shed-light-on-the-inner-workings-of-language-models/ · OpenAI. (2024). <em>Extracting concepts from GPT-4</em>. https://openai.com/index/extracting-concepts-from-gpt-4/</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">© 2026 Abel Edea · AIML-501 · Indiana Wesleyan University</footer>
+  <script>
+    const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
