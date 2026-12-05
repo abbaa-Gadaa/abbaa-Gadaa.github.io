@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF9F4"/><stop offset="100%" stop-color="#F3E3CC"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <circle cx="280" cy="30" r="44" fill="#8B6E4E" opacity="0.06"/>
+  <rect x="60" y="30" width="200" height="120" rx="10" fill="#FFFFFF" stroke="#C4A97D" stroke-width="1.2"/>
+  <g fill="#8B6E4E"><rect x="118" y="42" width="22" height="5" rx="2.5" opacity="0.6"/><rect x="154" y="42" width="22" height="5" rx="2.5" opacity="0.6"/><rect x="190" y="42" width="22" height="5" rx="2.5" opacity="0.6"/><rect x="226" y="42" width="22" height="5" rx="2.5" opacity="0.6"/><rect x="74" y="62" width="30" height="5" rx="2.5"/><rect x="74" y="83" width="30" height="5" rx="2.5"/><rect x="74" y="104" width="30" height="5" rx="2.5"/><rect x="74" y="125" width="30" height="5" rx="2.5"/></g>
+  <g stroke="#C4A97D" stroke-width="0.8" opacity="0.5"><line x1="70" y1="77" x2="250" y2="77"/><line x1="70" y1="98" x2="250" y2="98"/><line x1="70" y1="119" x2="250" y2="119"/></g>
+  <g><circle cx="129" cy="64.5" r="5" fill="#4E8A5B"/><circle cx="165" cy="64.5" r="5" fill="#D19A3A"/><circle cx="201" cy="64.5" r="5" fill="#B4473A"/><circle cx="237" cy="64.5" r="5" fill="#D19A3A"/><circle cx="129" cy="85.5" r="5" fill="#D19A3A"/><circle cx="165" cy="85.5" r="5" fill="#4E8A5B"/><circle cx="201" cy="85.5" r="5" fill="#4E8A5B"/><circle cx="237" cy="85.5" r="5" fill="#4E8A5B"/><circle cx="129" cy="106.5" r="5" fill="#B4473A"/><circle cx="165" cy="106.5" r="5" fill="#B4473A"/><circle cx="201" cy="106.5" r="5" fill="#D19A3A"/><circle cx="237" cy="106.5" r="5" fill="#4E8A5B"/><circle cx="129" cy="127.5" r="5" fill="#4E8A5B"/><circle cx="165" cy="127.5" r="5" fill="#4E8A5B"/><circle cx="201" cy="127.5" r="5" fill="#D19A3A"/><circle cx="237" cy="127.5" r="5" fill="#B4473A"/></g>
+</svg>

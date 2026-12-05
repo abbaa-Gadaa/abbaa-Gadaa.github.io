@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Picking a Pre-trained Model – AIML-501 – Abel Edea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg: #FAF4EB;
+      --bg-warm: #F3EAD8;
+      --bg-dark: #1B1B18;
+      --text: #2C2C28;
+      --text-muted: #7A776D;
+      --text-light: #A09C92;
+      --accent: #8B6E4E;
+      --accent-light: #C4A97D;
+      --border: rgba(0,0,0,0.08);
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+
+    .nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      padding: 1.5rem 3rem; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(250, 244, 235, 0.85);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-back {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted); transition: color 0.3s;
+    }
+    .nav-back:hover { color: var(--text); }
+    .nav-title {
+      font-family: var(--serif); font-size: 1rem;
+      color: var(--text-muted); font-style: italic;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 8rem 2rem 6rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(12rem, 28vw, 24rem);
+      font-weight: 400; color: rgba(0,0,0,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .hero-label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 2rem; position: relative;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 400; line-height: 1.05; color: var(--text);
+      margin-bottom: 2rem; max-width: 850px; position: relative;
+    }
+    .hero-sub {
+      font-size: 1.15rem; color: var(--text-muted);
+      max-width: 460px; line-height: 1.8; position: relative;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 3rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--text-light);
+    }
+    .scroll-line {
+      width: 1px; height: 48px; background: var(--accent-light);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+    @keyframes scroll-pulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    .section { padding: 6rem 3rem; position: relative; }
+    .section--warm { background: var(--bg-warm); }
+    .section-inner { max-width: 1000px; margin: 0 auto; }
+
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1),
+                  transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .two-col--reverse .col-text { order: 2; }
+    .two-col--reverse .col-visual { order: 1; }
+
+    .section-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem; display: block;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400; line-height: 1.15; color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+    .section-text {
+      font-size: 1rem; color: var(--text-muted); line-height: 1.8;
+    }
+    .section-text + .section-text { margin-top: 1rem; }
+
+    .img-frame {
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .img-frame img { width: 100%; display: block; }
+
+    .full-image {
+      max-width: 900px; margin: 0 auto;
+      border-radius: 1rem; overflow: hidden; border: 1px solid var(--border);
+    }
+    .full-image img { width: 100%; display: block; }
+
+    .divider {
+      max-width: 1000px; margin: 0 auto;
+      border: none; border-top: 1px solid var(--border);
+    }
+
+    /* ── Centered section ──────────────────── */
+    .centered-section {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .centered-section .section-text {
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 560px;
+    }
+
+    .takeaway {
+      padding: 6rem 3rem; text-align: center;
+      background: var(--bg-dark); color: #E8E4DC;
+      position: relative; overflow: hidden;
+    }
+    .takeaway-bg {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-size: clamp(10rem, 25vw, 20rem);
+      font-weight: 400; color: rgba(255,255,255,0.03);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .takeaway-inner { max-width: 650px; margin: 0 auto; position: relative; }
+    .takeaway-text {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 400; line-height: 1.5; color: #F5F0E8;
+    }
+    .takeaway-sub { margin-top: 1.5rem; font-size: 0.85rem; color: #7A776D; letter-spacing: 0.04em; }
+
+    .project-info { padding: 6rem 3rem; border-top: 1px solid var(--border); }
+    .project-info-inner { max-width: 800px; margin: 0 auto; }
+    .project-info h2 {
+      font-family: var(--serif); font-size: 1.8rem;
+      font-weight: 400; color: var(--text);
+      text-align: center; margin-bottom: 3.5rem;
+    }
+    .info-grid { display: grid; grid-template-columns: 120px 1fr; gap: 2rem 2.5rem; }
+    .info-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent); padding-top: 0.15rem;
+    }
+    .info-text { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
+
+    .footer {
+      text-align: center; padding: 3rem 2rem;
+      background: var(--bg-dark); color: #5A574F;
+      font-size: 0.8rem; letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 900px) {
+      .nav { padding: 1.25rem 1.5rem; }
+      .section { padding: 4rem 1.5rem; }
+      .two-col { grid-template-columns: 1fr; gap: 2.5rem; }
+      .two-col--reverse .col-text,
+      .two-col--reverse .col-visual { order: unset; }
+      .info-grid { grid-template-columns: 1fr; gap: 0.5rem 0; }
+      .info-label { padding-top: 1rem; }
+      .takeaway { padding: 5rem 1.5rem; }
+      .project-info { padding: 4rem 1.5rem; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
+    }
+    .flow { display:flex; align-items:stretch; gap:0.6rem; margin-top:3rem; }
+    .flow-step { flex:1; background:#fff; border:1px solid var(--border); border-radius:1rem; padding:1.25rem; }
+    .flow-step .n { font-size:0.65rem; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:0.4rem; }
+    .flow-step h3 { font-family:var(--serif); font-weight:400; font-size:1.3rem; margin-bottom:0.5rem; line-height:1.2; }
+    .flow-step p { font-size:0.84rem; color:var(--text-muted); line-height:1.6; margin-bottom:0.75rem; }
+    .flow-step em { display:block; font-size:0.74rem; font-weight:600; font-style:normal; color:var(--accent); border-top:1px dashed var(--accent-light); padding-top:0.5rem; }
+    .flow-arrow { align-self:center; font-size:1.4rem; color:var(--accent-light); }
+    .flow-loop { margin-top:1rem; text-align:center; font-size:0.8rem; color:var(--text-light); }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; margin-top:3rem; }
+    .grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:1.25rem; margin-top:3rem; }
+    .box { background:var(--bg); border:1px solid var(--border); border-radius:1rem; padding:1.4rem; }
+    .section--warm .box { background:#FBF7F0; }
+    .box h3 { font-family:var(--serif); font-weight:400; font-size:1.3rem; margin-bottom:0.5rem; }
+    .box p, .box li { font-size:0.88rem; color:var(--text-muted); line-height:1.65; }
+    .box ul { padding-left:1.1rem; } .box li + li { margin-top:0.35rem; }
+    .box .tag { display:inline-block; font-size:0.62rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent-light); border-radius:999px; padding:0.15rem 0.55rem; margin-bottom:0.6rem; }
+    .tbl-wrap { max-width:900px; margin:3rem auto 0; background:#fff; border:1px solid var(--border); border-radius:1rem; padding:1.25rem; overflow-x:auto; }
+    .tbl { width:100%; border-collapse:collapse; font-size:0.88rem; min-width:560px; }
+    .tbl th, .tbl td { padding:0.75rem 0.7rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; line-height:1.55; }
+    .tbl thead th { font-size:0.66rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+    .tbl tbody th { font-weight:600; color:var(--text); width:22%; }
+    .tbl td { color:var(--text-muted); }
+    .tbl tr:last-child th, .tbl tr:last-child td { border-bottom:none; }
+    .tbl .pick { background:#F7F1E6; }
+    .note { max-width:900px; margin:1rem auto 0; font-size:0.78rem; color:var(--text-light); text-align:center; }
+    .status { display:inline-block; margin-top:2rem; font-size:0.72rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:#8A3B12; background:#F8E7DA; border-radius:999px; padding:0.45rem 1rem; position:relative; }
+    @media (max-width: 1000px) { .grid3 { grid-template-columns:1fr 1fr; } .flow { flex-direction:column; } .flow-arrow { transform:rotate(90deg); } }
+    @media (max-width: 700px) { .grid3, .grid2 { grid-template-columns:1fr; } }
+
+    .dot { display:inline-block; width:0.62rem; height:0.62rem; border-radius:50%; margin-right:0.4rem; vertical-align:middle; }
+    .g { background:#4E8A5B; } .a { background:#D19A3A; } .r { background:#B4473A; }
+    .tbl td b { color:var(--text); font-weight:600; }
+    .tbl .dom td, .tbl .dom th { background:#F7F1E6; font-size:0.66rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); padding:0.5rem 0.7rem; }
+    .legend { max-width:900px; margin:1rem auto 0; display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; font-size:0.78rem; color:var(--text-muted); }
+    .mtx { min-width:820px; }
+    .mtx td { font-size:0.84rem; }
+  </style>
+</head>
+<body>
+  <nav class="nav"><a href="index.html" class="nav-back">← Portfolio</a><span class="nav-title">AIML-501 · Model Decision Matrix</span></nav>
+
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">vs</div>
+    <span class="hero-label reveal">AIML-501 · Artifact 4 · Pre-trained models</span>
+    <h1 class="reveal reveal-delay-1">Bigger Isn't<br>Always Better</h1>
+    <p class="hero-sub reveal reveal-delay-2">A decision matrix for picking a pre-trained model across language, vision and tabular data, weighing size, accuracy, speed and how much you can explain.</p>
+    <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+  </section>
+
+  <section class="section" style="padding-top:2rem">
+    <div class="section-inner">
+      <div class="two-col">
+        <div class="col-text">
+          <span class="section-label reveal">Introduction</span>
+          <h2 class="section-title reveal reveal-delay-1">Every model is a trade-off</h2>
+          <p class="section-text reveal reveal-delay-2">Leaderboards make it look like the most accurate model always wins. In real projects it rarely does. A model has to fit the hardware, answer fast enough, and be something you can explain to the person affected by its output.</p>
+          <p class="section-text reveal reveal-delay-2">I work on an industrial sorting system where decisions happen on a moving conveyor, so a model that is 2% more accurate but three times slower is a worse model. That mindset shaped this matrix.</p>
+        </div>
+        <div class="col-visual">
+          <div class="box reveal reveal-delay-1">
+            <span class="tag">Methodology</span>
+            <ul>
+              <li><b>Seven models</b> across three domains, each well documented and widely used.</li>
+              <li><b>Size</b> = parameters and file size. <b>Accuracy</b> = each domain's standard benchmark. <b>Speed</b> = published inference times or relative speed.</li>
+              <li><b>Sources:</b> the original papers, OpenAI's GPT-4 report, and the Keras model table (same hardware for all vision models).</li>
+              <li>Accuracy is only comparable <b>within</b> a domain, not across.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Decision matrix</span>
+        <h2 class="section-title reveal reveal-delay-1">Seven models, side by side</h2>
+        <p class="section-text reveal reveal-delay-2">Colors rate each model against the others in its own domain.</p>
+      </div>
+      <div class="tbl-wrap reveal reveal-delay-1">
+        <table class="tbl mtx">
+          <thead><tr><th>Model</th><th>Size</th><th>Accuracy</th><th>Speed</th><th>Explainability</th><th>Other considerations</th></tr></thead>
+          <tbody>
+            <tr class="dom"><th colspan="6">Language / Generative AI</th></tr>
+            <tr><th>GPT-4</th><td><span class="dot r"></span>Not disclosed; runs in OpenAI's cloud</td><td><span class="dot g"></span><b>86.4%</b> on MMLU</td><td><span class="dot a"></span>API, seconds per answer; depends on load</td><td><span class="dot r"></span>Closed weights; only prompt-level reasoning</td><td>Pay per use, data leaves your servers, can't run offline</td></tr>
+            <tr><th>BERT-base</th><td><span class="dot a"></span>110M parameters, ~440 MB</td><td><span class="dot g"></span><b>79.6</b> GLUE average</td><td><span class="dot a"></span>Baseline</td><td><span class="dot a"></span>Open weights; attention can be inspected</td><td>Needs fine-tuning per task; doesn't generate text</td></tr>
+            <tr><th>DistilBERT</th><td><span class="dot g"></span>66M parameters, 40% smaller than BERT</td><td><span class="dot a"></span>Keeps <b>97%</b> of BERT's score</td><td><span class="dot g"></span>60% faster than BERT</td><td><span class="dot a"></span>Same as BERT</td><td>Good default for text classification at scale</td></tr>
+            <tr class="dom"><th colspan="6">Computer vision (ImageNet)</th></tr>
+            <tr><th>ResNet-50</th><td><span class="dot r"></span>25.6M parameters, 98 MB</td><td><span class="dot a"></span><b>74.9%</b> top-1</td><td><span class="dot r"></span>58 ms CPU / 4.6 ms GPU</td><td><span class="dot g"></span>Well studied; heatmaps (Grad-CAM) work well</td><td>Classic baseline, lots of tooling</td></tr>
+            <tr><th>MobileNetV2</th><td><span class="dot g"></span>3.5M parameters, 14 MB</td><td><span class="dot r"></span><b>71.3%</b> top-1</td><td><span class="dot g"></span>26 ms CPU / 3.8 ms GPU</td><td><span class="dot g"></span>Small and simple to probe</td><td>Built for phones and edge devices</td></tr>
+            <tr><th>EfficientNet-B0</th><td><span class="dot g"></span>5.3M parameters, 29 MB</td><td><span class="dot g"></span><b>77.1%</b> top-1</td><td><span class="dot a"></span>46 ms CPU / 4.9 ms GPU</td><td><span class="dot g"></span>Grad-CAM works well</td><td>Best accuracy per parameter of the three</td></tr>
+            <tr class="dom"><th colspan="6">Tabular data</th></tr>
+            <tr><th>TabPFN</th><td><span class="dot g"></span>Small; one model reused for any table</td><td><span class="dot g"></span>Beat a 4-hour tuned ensemble of top methods</td><td><span class="dot g"></span><b>2.8 s</b> per dataset, no tuning</td><td><span class="dot r"></span>Transformer; harder to explain than trees</td><td>Only for datasets up to about 10,000 rows</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend reveal"><span><span class="dot g"></span>Strong in its domain</span><span><span class="dot a"></span>Middle</span><span><span class="dot r"></span>Weakest of the group</span></div>
+      <p class="note reveal">Vision timings: Keras benchmark, batch of 32, AMD EPYC CPU / A100 GPU. GPT-4 accuracy from OpenAI (2023); BERT and DistilBERT from Devlin et al. (2019) and Sanh et al. (2019); TabPFN from Hollmann et al. (2025).</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Analysis</span>
+        <h2 class="section-title reveal reveal-delay-1">What the matrix shows</h2>
+      </div>
+      <div class="grid3">
+        <div class="box reveal"><span class="tag">Language</span><h3>The giant isn't the default</h3><p>GPT-4 wins on raw ability but you can't see inside it, can't run it on your own servers, and pay for every call. For a single job like sorting support tickets, DistilBERT gives up 3% of BERT's score for a model that's 40% smaller and 60% faster.</p></div>
+        <div class="box reveal reveal-delay-1"><span class="tag">Vision</span><h3>Newer beats bigger</h3><p>EfficientNet-B0 is about a fifth the size of ResNet-50 and still more accurate. MobileNetV2 trades about 6 points of accuracy for the smallest file and fastest CPU time, which matters when there's no GPU.</p></div>
+        <div class="box reveal reveal-delay-2"><span class="tag">Tabular</span><h3>Small data, new option</h3><p>Tables usually get a model trained from scratch, like XGBoost. TabPFN is a rare pre-trained option that skips tuning for small datasets, but it is less explainable than a tree you can draw.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-inner">
+      <div class="centered-section">
+        <span class="section-label reveal">Recommendations</span>
+        <h2 class="section-title reveal reveal-delay-1">Which one I'd pick</h2>
+      </div>
+      <div class="tbl-wrap reveal reveal-delay-1">
+        <table class="tbl">
+          <thead><tr><th>Scenario</th><th class="pick">Pick</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><th>Camera on a factory line, no GPU</th><td class="pick">MobileNetV2</td><td>Smallest and fastest on CPU; fine-tune on your own images to win back accuracy.</td></tr>
+            <tr><th>Image app with a GPU</th><td class="pick">EfficientNet-B0</td><td>Best accuracy for its size; the GPU speed gap to the others is under a millisecond and a half.</td></tr>
+            <tr><th>Classifying lots of text, like support tickets</th><td class="pick">DistilBERT</td><td>Cheap to run in-house, fast, close to BERT's accuracy, and the data stays on your servers.</td></tr>
+            <tr><th>Open-ended chat or writing help</th><td class="pick">GPT-4-class model</td><td>Nothing smaller matches it on open-ended tasks. Keep a human in the loop and keep sensitive data out.</td></tr>
+            <tr><th>Small table, like a few thousand student records</th><td class="pick">TabPFN to explore, then a simple model</td><td>Quick strong baseline. If people need to understand each decision, a logistic regression or small tree is easier to defend.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="takeaway">
+    <div class="takeaway-bg" aria-hidden="true">vs</div>
+    <div class="takeaway-inner reveal">
+      <p class="takeaway-text">Pick the smallest model that does the job, on the hardware you actually have, that you can still explain to the person it affects.</p>
+      <p class="takeaway-sub">A leaderboard score is a starting point, not a decision.</p>
+    </div>
+  </section>
+
+  <section class="project-info">
+    <div class="project-info-inner">
+      <h2 class="reveal">About This Project</h2>
+      <div class="info-grid reveal reveal-delay-1">
+        <span class="info-label">Introduction</span>
+        <span class="info-text">A decision matrix comparing seven pre-trained models across language, vision and tabular data, made for AIML-501 Workshop 5.</span>
+        <span class="info-label">Description</span>
+        <span class="info-text">Rates each model on size, accuracy, speed and explainability against others in its domain, then gives a recommended pick for common scenarios.</span>
+        <span class="info-label">Objective</span>
+        <span class="info-text">Show how to choose a model based on the real constraints of a project instead of the top benchmark score.</span>
+        <span class="info-label">Process</span>
+        <span class="info-text">Picked well-documented models in each domain, pulled size, benchmark and speed figures from the original papers and the Keras benchmark table, rated each within its domain, and mapped picks to scenarios.</span>
+        <span class="info-label">Tools</span>
+        <span class="info-text">Published papers and model documentation, HTML, CSS.</span>
+        <span class="info-label">Value</span>
+        <span class="info-text">A quick reference for picking a starting model, with the trade-offs visible at a glance.</span>
+        <span class="info-label">Unique Value</span>
+        <span class="info-text">Treats explainability and deployment limits as criteria next to accuracy, from the view of someone who ships models on real hardware.</span>
+        <span class="info-label">Relevance</span>
+        <span class="info-text">Most teams start from a pre-trained model, so picking the right one is often the first and biggest model decision.</span>
+        <span class="info-label">References</span>
+        <span class="info-text">Devlin, J., Chang, M.-W., Lee, K., &amp; Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. <em>NAACL-HLT 2019</em>, 4171–4186. · Hollmann, N., et al. (2025). Accurate predictions on small data with a tabular foundation model. <em>Nature, 637</em>, 319–326. https://doi.org/10.1038/s41586-024-08328-6 · Keras. (n.d.). <em>Keras Applications</em>. https://keras.io/api/applications/ · OpenAI. (2023). <em>GPT-4 technical report</em>. https://arxiv.org/abs/2303.08774 · Sanh, V., Debut, L., Chaumond, J., &amp; Wolf, T. (2019). <em>DistilBERT, a distilled version of BERT</em>. https://arxiv.org/abs/1910.01108</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">© 2026 Abel Edea · AIML-501 · Indiana Wesleyan University</footer>
+  <script>
+    const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
